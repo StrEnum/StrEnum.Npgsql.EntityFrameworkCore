@@ -2,6 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Xunit;
 
 namespace StrEnum.Npgsql.EntityFrameworkCore.UnitTests;
@@ -93,5 +94,73 @@ public class ModelBuilderExtensionsTests
         var sportProperty = context.DesignTimeModel.FindEntityType(typeof(Race))!.FindProperty(nameof(Race.Sport))!;
 
         sportProperty.GetColumnType().Should().Be("races.sport");
+    }
+
+    public class Stage
+    {
+        public Dictionary<int, long>? Splits { get; set; }
+    }
+
+    public class Schedule
+    {
+        public List<Stage> Stages { get; set; } = new();
+    }
+
+    public class Tournament
+    {
+        public Guid Id { get; set; }
+        public Schedule Schedule { get; set; } = new();
+        public Sport Sport { get; set; } = null!;
+    }
+
+    private sealed class DictionaryToStringConverter : ValueConverter<Dictionary<int, long>?, string>
+    {
+        public DictionaryToStringConverter()
+            : base(d => "", s => new Dictionary<int, long>())
+        {
+        }
+    }
+
+    private sealed class TournamentContext : DbContext
+    {
+        public DbSet<Tournament> Tournaments => Set<Tournament>();
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder
+                .UseNpgsql("Host=localhost;Database=tests")
+                .UseStringEnums()
+                .ReplaceService<IModelCacheKeyFactory, UncachedModelKeyFactory>();
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // Walker call FIRST, before the entity is configured — matches the failing consumer order.
+            modelBuilder.MapStringEnumAsPostgresEnum<Sport>();
+
+            modelBuilder.Entity<Tournament>(t =>
+            {
+                t.ComplexProperty(x => x.Schedule, schedule =>
+                {
+                    schedule.ToJson("schedule");
+                    schedule.ComplexCollection(s => s.Stages, stage =>
+                    {
+                        stage.Property(s => s.Splits).HasConversion(new DictionaryToStringConverter());
+                    });
+                });
+            });
+        }
+
+        public IModel DesignTimeModel => this.GetService<IDesignTimeModel>().Model;
+    }
+
+    [Fact]
+    public void MapStringEnumAsPostgresEnum_DoesNotProbeCustomConvertedComplexCollectionProperties()
+    {
+        using var context = new TournamentContext();
+
+        var act = () => context.DesignTimeModel;
+
+        act.Should().NotThrow();
     }
 }

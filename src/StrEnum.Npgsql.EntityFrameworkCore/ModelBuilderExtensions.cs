@@ -47,18 +47,19 @@ public static class ModelBuilderExtensions
 
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
-            if (entityType.ClrType is null)
-                continue;
-
-            var entityBuilder = modelBuilder.Entity(entityType.ClrType);
-
             foreach (var property in entityType.GetProperties())
             {
                 if (property.ClrType != typeof(TEnum))
                     continue;
 
-                // No HasConversion — see PropertyBuilderExtensions.HasPostgresStringEnum for why.
-                entityBuilder.Property(property.Name).HasColumnType(columnType);
+                // Mutate IMutableProperty directly instead of going through modelBuilder.Entity(...).Property(...).
+                // The latter re-enters EF's entity-discovery conventions, which will probe every CLR property
+                // on the entity (and on any reference-typed nested types they pull in). For an entity whose
+                // complex-collection element exposes e.g. Dictionary<K, V> with a user-supplied HasConversion,
+                // that probing fires before the user's fluent config has been applied — and EF then throws
+                // "Unable to determine the relationship represented by navigation ...". No HasConversion call
+                // here either — see PropertyBuilderExtensions.HasPostgresStringEnum for why.
+                property.SetColumnType(columnType);
             }
         }
 
