@@ -1,0 +1,42 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.1.32319.34
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StrEnum.Npgsql.EntityFrameworkCore", "src\StrEnum.Npgsql.EntityFrameworkCore\StrEnum.Npgsql.EntityFrameworkCore.csproj", "{1D3F8E1F-CB95-4E58-9D6F-C18F7F86B1AB}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StrEnum.Npgsql.EntityFrameworkCore.UnitTests", "test\StrEnum.Npgsql.EntityFrameworkCore.UnitTests\StrEnum.Npgsql.EntityFrameworkCore.UnitTests.csproj", "{2E94D2D2-7F6A-4B0D-AD42-EFE7A22F3C70}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StrEnum.Npgsql.EntityFrameworkCore.IntegrationTests", "test\StrEnum.Npgsql.EntityFrameworkCore.IntegrationTests\StrEnum.Npgsql.EntityFrameworkCore.IntegrationTests.csproj", "{3F0A41E8-9C38-4BBC-9B5C-7C2D77AB9251}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{42819571-B6F5-4FD3-9F33-4FD0B5C3E5E9}"
+	ProjectSection(SolutionItems) = preProject
+		README.md = README.md
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1D3F8E1F-CB95-4E58-9D6F-C18F7F86B1AB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1D3F8E1F-CB95-4E58-9D6F-C18F7F86B1AB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1D3F8E1F-CB95-4E58-9D6F-C18F7F86B1AB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1D3F8E1F-CB95-4E58-9D6F-C18F7F86B1AB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2E94D2D2-7F6A-4B0D-AD42-EFE7A22F3C70}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E94D2D2-7F6A-4B0D-AD42-EFE7A22F3C70}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E94D2D2-7F6A-4B0D-AD42-EFE7A22F3C70}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2E94D2D2-7F6A-4B0D-AD42-EFE7A22F3C70}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3F0A41E8-9C38-4BBC-9B5C-7C2D77AB9251}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3F0A41E8-9C38-4BBC-9B5C-7C2D77AB9251}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3F0A41E8-9C38-4BBC-9B5C-7C2D77AB9251}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3F0A41E8-9C38-4BBC-9B5C-7C2D77AB9251}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
+	EndGlobalSection
+EndGlobal
