@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using StrEnum.Npgsql;
+using StrEnum.Npgsql.EntityFrameworkCore.Internal;
 
 namespace StrEnum.Npgsql.EntityFrameworkCore;
 
@@ -21,6 +22,12 @@ public static class ModelBuilderExtensions
 
         var labels = StringEnumLabels.For<TEnum>();
         var enumName = name ?? PostgresNaming.ToSnakeCase(typeof(TEnum).Name);
+        var pgTypeName = schema is null ? enumName : $"{schema}.{enumName}";
+
+        // Register in the process-wide CLR-type → PG-type-name map so the EF Core type-mapping
+        // plugin can resolve the store type on the raw-SQL parameter path, where there's no
+        // property metadata to carry it.
+        StringEnumPgTypeRegistry.Register(typeof(TEnum), pgTypeName);
 
         return modelBuilder.HasPostgresEnum(schema, enumName, labels);
     }

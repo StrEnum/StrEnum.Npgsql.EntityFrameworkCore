@@ -57,10 +57,18 @@ public static class DbContextOptionsBuilderExtensions
     /// The plugin returns a <see cref="NpgsqlStringEnumTypeMapping{TEnum}"/> that sets the
     /// parameter's <c>DataTypeName</c> to the enum name, so Npgsql's resolver picks it up.
     /// </remarks>
-    public static DbContextOptionsBuilder UseStringEnumsAsPostgresEnums(this DbContextOptionsBuilder builder)
+    public static DbContextOptionsBuilder UseStringEnumsAsPostgresEnums(
+        this DbContextOptionsBuilder builder,
+        Action<StringEnumPostgresEnumRegistrar>? configure = null)
     {
         if (builder == null)
             throw new ArgumentNullException(nameof(builder));
+
+        // Populate the registry up-front, before EF Core builds the model and starts its
+        // type-mapping cache. This is the only opportunity that beats EF's first
+        // FindMapping(typeof(TEnum)) call — any registration that happens later (e.g. in
+        // OnModelCreating) misses the cache window for the raw-SQL parameter path.
+        configure?.Invoke(new StringEnumPostgresEnumRegistrar());
 
         var extension = builder.Options.FindExtension<StrEnumNpgsqlOptionsExtension>()
             ?? new StrEnumNpgsqlOptionsExtension();
@@ -70,14 +78,16 @@ public static class DbContextOptionsBuilderExtensions
         return builder;
     }
 
-    /// <inheritdoc cref="UseStringEnumsAsPostgresEnums(DbContextOptionsBuilder)"/>
-    public static DbContextOptionsBuilder<TContext> UseStringEnumsAsPostgresEnums<TContext>(this DbContextOptionsBuilder<TContext> builder)
+    /// <inheritdoc cref="UseStringEnumsAsPostgresEnums(DbContextOptionsBuilder, Action{StringEnumPostgresEnumRegistrar}?)"/>
+    public static DbContextOptionsBuilder<TContext> UseStringEnumsAsPostgresEnums<TContext>(
+        this DbContextOptionsBuilder<TContext> builder,
+        Action<StringEnumPostgresEnumRegistrar>? configure = null)
         where TContext : DbContext
     {
         if (builder == null)
             throw new ArgumentNullException(nameof(builder));
 
-        UseStringEnumsAsPostgresEnums((DbContextOptionsBuilder)builder);
+        UseStringEnumsAsPostgresEnums((DbContextOptionsBuilder)builder, configure);
 
         return builder;
     }
