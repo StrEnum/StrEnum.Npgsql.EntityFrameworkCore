@@ -68,10 +68,11 @@ public static class DbContextOptionsBuilderExtensions
         // type-mapping cache. This is the only opportunity that beats EF's first
         // FindMapping(typeof(TEnum)) call — any registration that happens later (e.g. in
         // OnModelCreating) misses the cache window for the raw-SQL parameter path.
-        configure?.Invoke(new StringEnumPostgresEnumRegistrar());
+        var registrar = new StringEnumPostgresEnumRegistrar();
+        configure?.Invoke(registrar);
 
-        var extension = builder.Options.FindExtension<StrEnumNpgsqlOptionsExtension>()
-            ?? new StrEnumNpgsqlOptionsExtension();
+        // The registrations also key EF Core's service provider — see StrEnumNpgsqlOptionsExtension.
+        var extension = new StrEnumNpgsqlOptionsExtension(registrar.Registrations);
 
         ((IDbContextOptionsBuilderInfrastructure)builder).AddOrUpdateExtension(extension);
 

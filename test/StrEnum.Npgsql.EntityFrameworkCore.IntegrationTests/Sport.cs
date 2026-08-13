@@ -13,3 +13,13 @@ public class Race
     public string Name { get; set; } = "";
     public Sport Sport { get; set; } = null!;
 }
+
+/// <summary>
+/// A national record, keyed on the composite of the sport and the year it was set.
+/// </summary>
+public class NationalRecord
+{
+    public Sport Sport { get; set; } = null!;
+    public int Year { get; set; }
+    public string Athlete { get; set; } = "";
+}
