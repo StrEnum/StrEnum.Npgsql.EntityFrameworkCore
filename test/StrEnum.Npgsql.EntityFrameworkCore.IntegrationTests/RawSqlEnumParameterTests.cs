@@ -10,7 +10,7 @@ namespace StrEnum.Npgsql.EntityFrameworkCore.IntegrationTests;
 /// Verifies that <see cref="StringEnum{TEnum}"/> parameters bind to native Postgres enum columns on
 /// the raw-SQL path — <c>DatabaseFacade.ExecuteSqlRawAsync(sql, object[])</c> — where EF Core has
 /// no property metadata to carry the column type. Without the
-/// <see cref="Internal.StringEnumPgTypeRegistry"/> fallback, EF would fall through to
+/// up-front registration, EF would fall through to
 /// <c>NpgsqlStringTypeMapping</c>, pin the parameter to <c>NpgsqlDbType.Text</c>, and the server
 /// would reject the UPDATE with <c>42804: column "x" is of type sport but expression is of type
 /// text</c>.
