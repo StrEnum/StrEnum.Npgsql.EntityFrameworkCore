@@ -38,8 +38,9 @@ public sealed class StringEnumPostgresEnumRegistrar
     {
         var enumName = name ?? PostgresNaming.ToSnakeCase(typeof(TEnum).Name);
         var pgTypeName = schema is null ? enumName : $"{schema}.{enumName}";
-        StringEnumPgTypeRegistry.Register(typeof(TEnum), pgTypeName);
-        _registrations[typeof(TEnum).AssemblyQualifiedName ?? typeof(TEnum).FullName!] = pgTypeName;
+
+        _registrations[StringEnumPgTypeKey.For(typeof(TEnum))] = pgTypeName;
+
         return this;
     }
 }

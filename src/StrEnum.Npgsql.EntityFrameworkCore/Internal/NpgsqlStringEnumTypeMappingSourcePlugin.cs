@@ -10,16 +10,29 @@ namespace StrEnum.Npgsql.EntityFrameworkCore.Internal;
 ///   <item>property metadata — when EF passes a <c>storeType</c> (set by
 ///     <c>HasPostgresStringEnum&lt;TEnum&gt;()</c> on the property or
 ///     <c>MapStringEnumAsPostgresEnum&lt;TEnum&gt;()</c> on the model);</item>
-///   <item><see cref="StringEnumPgTypeRegistry"/> — on the raw-SQL parameter path
-///     (<c>DatabaseFacade.ExecuteSqlRawAsync(sql, object[])</c>), where EF asks for a mapping by
-///     CLR type alone and there is no property to carry the store type.</item>
+///   <item>the enums registered up-front through <see cref="StringEnumPostgresEnumRegistrar"/> — on
+///     the raw-SQL parameter path (<c>DatabaseFacade.ExecuteSqlRawAsync(sql, object[])</c>), where EF
+///     asks for a mapping by CLR type alone and there is no property to carry the store type.</item>
 /// </list>
 /// Plugins are consulted *before* EFCore.PG's built-in <c>NpgsqlTypeMappingSource</c>, so this is
 /// the hook that prevents EF from falling back to <c>NpgsqlStringTypeMapping</c> (which would force
 /// <c>NpgsqlDbType.Text</c> on the parameter and break the wire-level enum binding).
 /// </summary>
+/// <remarks>
+/// Registrations are held per service provider, not process-wide. EF Core memoises the first
+/// <c>FindMapping(typeof(TEnum), storeType: null)</c> result in a cache owned by the service provider,
+/// so shared state lets one context's miss — or another context's differently named enum — be served
+/// to a context that registered its own.
+/// </remarks>
 internal sealed class NpgsqlStringEnumTypeMappingSourcePlugin : IRelationalTypeMappingSourcePlugin
 {
+    private readonly IReadOnlyDictionary<string, string> _registrations;
+
+    public NpgsqlStringEnumTypeMappingSourcePlugin(IReadOnlyDictionary<string, string> registrations)
+    {
+        _registrations = registrations;
+    }
+
     public RelationalTypeMapping? FindMapping(in RelationalTypeMappingInfo mappingInfo)
     {
         var clrType = mappingInfo.ClrType;
@@ -31,7 +44,7 @@ internal sealed class NpgsqlStringEnumTypeMappingSourcePlugin : IRelationalTypeM
             return null;
 
         var storeType = mappingInfo.StoreTypeName;
-        if (storeType is null && !StringEnumPgTypeRegistry.TryGetPgTypeName(clrType, out storeType))
+        if (storeType is null && !_registrations.TryGetValue(StringEnumPgTypeKey.For(clrType), out storeType))
             return null;
 
         var mappingType = typeof(NpgsqlStringEnumTypeMapping<>).MakeGenericType(clrType);

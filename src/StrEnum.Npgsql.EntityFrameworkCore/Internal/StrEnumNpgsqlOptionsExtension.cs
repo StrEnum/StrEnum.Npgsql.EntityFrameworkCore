@@ -35,7 +35,8 @@ internal sealed class StrEnumNpgsqlOptionsExtension : IDbContextOptionsExtension
 
     public void ApplyServices(IServiceCollection services)
     {
-        services.AddSingleton<IRelationalTypeMappingSourcePlugin, NpgsqlStringEnumTypeMappingSourcePlugin>();
+        services.AddSingleton<IRelationalTypeMappingSourcePlugin>(
+            new NpgsqlStringEnumTypeMappingSourcePlugin(Registrations));
     }
 
     public void Validate(IDbContextOptions options) { }
