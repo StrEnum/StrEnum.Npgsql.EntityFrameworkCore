@@ -18,6 +18,14 @@ namespace StrEnum.Npgsql.EntityFrameworkCore;
 /// </remarks>
 public sealed class StringEnumPostgresEnumRegistrar
 {
+    private readonly SortedDictionary<string, string> _registrations = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The mappings declared here, keyed by assembly-qualified CLR type name. Used to key EF Core's
+    /// internal service provider.
+    /// </summary>
+    internal IReadOnlyDictionary<string, string> Registrations => _registrations;
+
     /// <summary>
     /// Registers a <see cref="StringEnum{TEnum}"/> CLR type with the Postgres enum type name it
     /// maps to. Defaults match those of the model-level
@@ -31,6 +39,7 @@ public sealed class StringEnumPostgresEnumRegistrar
         var enumName = name ?? PostgresNaming.ToSnakeCase(typeof(TEnum).Name);
         var pgTypeName = schema is null ? enumName : $"{schema}.{enumName}";
         StringEnumPgTypeRegistry.Register(typeof(TEnum), pgTypeName);
+        _registrations[typeof(TEnum).AssemblyQualifiedName ?? typeof(TEnum).FullName!] = pgTypeName;
         return this;
     }
 }
